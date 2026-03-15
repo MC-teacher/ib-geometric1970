@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>💰 1970s Inflation Survival Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#f5f0e8;
+  --paper:#faf7f2;
+  --ink:#1a1208;
+  --ink2:#4a3f2f;
+  --ink3:#8a7a66;
+  --amber:#c8860a;
+  --amber-light:#f5c842;
+  --amber-dim:#7a5206;
+  --red:#b83030;
+  --green:#2a6e3a;
+  --blue:#1e4a7a;
+  --border:#c8b898;
+  --border2:#e0d4b8;
+  --card:#fff9f0;
+  --stamp-red:#c0392b;
+}
+
+html,body{
+  width:100%;height:100%;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Noto Sans KR',sans-serif;
+  overflow:hidden;
+}
+
+/* grain texture overlay */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:100;opacity:0.6;
+}
+
+#app{width:100vw;height:100vh;display:flex;flex-direction:column;position:relative}
+
+/* ── SLIDE ── */
+.slide{
+  display:none;flex:1;flex-direction:column;
+  justify-content:center;
+  padding:44px 64px;
+  position:relative;z-index:1;overflow:hidden;
+}
+.slide.active{
+  display:flex;
+  animation:fadeUp 0.45s cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* decorative ruled lines bg */
+.slide::before{
+  content:'';
+  position:absolute;inset:0;
+  background-image:repeating-linear-gradient(
+    transparent,transparent 39px,
+    rgba(180,160,120,0.12) 39px,rgba(180,160,120,0.12) 40px
+  );
+  pointer-events:none;
+}
+
+/* ── TYPOGRAPHY ── */
+.tag{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;letter-spacing:2.5px;text-transform:uppercase;
+  padding:5px 14px;
+  border:1px solid var(--border);
+  color:var(--amber-dim);background:var(--paper);
+  border-radius:2px;margin-bottom:20px;width:fit-content;
+}
+.tag::before{content:'◆';font-size:8px}
+
+h1.title{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(36px,5.5vw,62px);
+  line-height:1.08;margin-bottom:16px;
+  color:var(--ink);letter-spacing:-0.5px;
+}
+h2.title{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(26px,3.8vw,44px);
+  line-height:1.15;margin-bottom:14px;
+  color:var(--ink);
+}
+.amber{color:var(--amber)}
+.red{color:var(--red)}
+.grn{color:var(--green)}
+.blue{color:var(--blue)}
+
+.sub{
+  font-size:15px;color:var(--ink2);line-height:1.75;max-width:620px;
+}
+
+.slide-num{
+  position:absolute;top:22px;right:28px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;color:var(--ink3);letter-spacing:1px;
+}
+
+/* ── STORY BOX ── */
+.story{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-left:4px solid var(--amber);
+  border-radius:4px;
+  padding:22px 28px;margin-top:20px;max-width:680px;
+  position:relative;
+}
+.story::before{
+  content:'1970s';
+  position:absolute;top:-1px;right:16px;
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  letter-spacing:2px;color:var(--amber);
+  background:var(--card);padding:0 6px;
+}
+.story p{font-size:15px;line-height:1.8;color:var(--ink2)}
+.story p strong{color:var(--ink)}
+
+/* ── ROLE CARDS ── */
+.role-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:10px;margin-top:22px;
+}
+.role-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:16px 14px;
+  position:relative;overflow:hidden;
+  transition:transform 0.15s,box-shadow 0.15s;
+}
+.role-card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.08)}
+.role-card::after{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:3px;
+}
+.role-card.t::after{background:var(--blue)}
+.role-card.e::after{background:var(--green)}
+.role-card.g::after{background:var(--ink3)}
+.role-card.b::after{background:var(--amber)}
+.role-card.f::after{background:var(--red)}
+
+.role-icon{font-size:22px;margin-bottom:8px}
+.role-name{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--ink3);margin-bottom:6px;
+}
+.role-salary{
+  font-family:'DM Serif Display',serif;
+  font-size:22px;color:var(--ink);margin-bottom:4px;
+}
+.role-rate{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;font-weight:600;
+}
+.rate-hi{color:var(--green)}
+.rate-lo{color:var(--red)}
+.rate-mid{color:var(--amber-dim)}
+
+/* ── LIVING COST TABLE ── */
+.cost-table{
+  width:100%;border-collapse:collapse;
+  margin-top:18px;max-width:480px;
+}
+.cost-table th{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--ink3);padding:8px 14px;text-align:left;
+  border-bottom:2px solid var(--border);
+}
+.cost-table td{
+  padding:10px 14px;font-size:15px;
+  border-bottom:1px solid var(--border2);
+}
+.cost-table tr:last-child td{border-bottom:none}
+.cost-table .total td{
+  font-weight:700;color:var(--red);
+  border-top:2px solid var(--border);
+  font-family:'IBM Plex Mono',monospace;font-size:16px;
+}
+.mono{font-family:'IBM Plex Mono',monospace}
+
+/* ── FORMULA BOX ── */
+.formula{
+  background:var(--paper);
+  border:1px solid var(--border);
+  border-left:4px solid var(--amber);
+  border-radius:4px;
+  padding:16px 22px;margin:14px 0;
+  max-width:520px;
+}
+.formula .f-label{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  letter-spacing:2px;color:var(--ink3);margin-bottom:8px;
+}
+.formula .f-expr{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:22px;color:var(--amber-dim);letter-spacing:1px;font-weight:600;
+}
+.formula .f-note{font-size:12px;color:var(--ink3);margin-top:6px}
+
+/* ── CALC TABLE ── */
+.calc-table{
+  width:100%;border-collapse:collapse;margin-top:16px;
+  font-family:'IBM Plex Mono',monospace;font-size:13px;
+}
+.calc-table th{
+  background:var(--ink);color:#fff;
+  padding:10px 14px;text-align:center;
+  font-size:11px;letter-spacing:1px;
+}
+.calc-table td{
+  padding:10px 14px;text-align:center;
+  border:1px solid var(--border2);
+  color:var(--ink2);
+}
+.calc-table td:first-child{color:var(--ink);font-weight:600}
+.calc-table tr:nth-child(even) td{background:#faf5ec}
+
+/* ── THINK BOX ── */
+.think{
+  background:var(--paper);
+  border:1px dashed var(--border);
+  border-radius:4px;
+  padding:14px 18px;margin:12px 0;max-width:680px;
+}
+.think .t-label{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  letter-spacing:2px;color:var(--blue);margin-bottom:6px;
+}
+.think p{font-size:14px;color:var(--ink2);line-height:1.65}
+
+/* ── Q BLOCK ── */
+.qblock{
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-left:4px solid var(--amber);
+  border-radius:4px;padding:14px 18px;margin:10px 0;
+  max-width:720px;
+}
+.qblock .ql{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  letter-spacing:2px;color:var(--amber-dim);margin-bottom:6px;
+}
+.qblock p{font-size:15px;line-height:1.6;color:var(--ink)}
+
+/* ── TWO COL ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+
+/* ── INFO PILLS ── */
+.pill-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.pill{
+  background:var(--paper);border:1px solid var(--border);
+  border-radius:3px;padding:8px 16px;
+  font-size:13px;color:var(--ink2);
+}
+.pill strong{color:var(--ink)}
+
+/* ── INFLATION BADGE ── */
+.inf-badge{
+  display:inline-flex;flex-direction:column;align-items:center;
+  background:var(--ink);color:#fff;
+  border-radius:6px;padding:20px 28px;margin-top:14px;
+}
+.inf-badge .pct{
+  font-family:'DM Serif Display',serif;
+  font-size:56px;color:var(--amber-light);line-height:1;
+}
+.inf-badge .lbl{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;letter-spacing:2px;color:#aaa;margin-top:4px;
+}
+
+/* ── JOB RATE COMPARE ── */
+.rate-compare{
+  display:flex;flex-direction:column;gap:8px;margin-top:20px;max-width:560px;
+}
+.rate-row{
+  display:flex;align-items:center;gap:14px;
+}
+.rate-name{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  letter-spacing:1px;width:160px;flex-shrink:0;color:var(--ink2);
+}
+.rate-track{
+  flex:1;height:26px;background:#ede8de;
+  border-radius:3px;overflow:hidden;position:relative;
+}
+.rate-fill{
+  height:100%;display:flex;align-items:center;
+  padding-left:10px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;font-weight:600;border-radius:3px;
+}
+.rate-inflation{
+  position:absolute;top:0;height:100%;width:2px;
+  background:var(--red);opacity:0.8;
+}
+
+/* ── SVG GRAPH AREA ── */
+.graph-wrap{
+  background:var(--paper);
+  border:1px solid var(--border);
+  border-radius:6px;padding:18px 20px;
+}
+.graph-wrap .g-lbl{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;
+  letter-spacing:1.5px;color:var(--ink3);margin-bottom:10px;
+}
+
+/* ── BIG Q ── */
+.big-q{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(18px,2.8vw,28px);
+  font-style:italic;
+  line-height:1.4;
+  color:var(--amber-dim);
+  padding:26px 32px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  background:var(--paper);
+  text-align:center;
+  margin-top:22px;
+  max-width:720px;
+  position:relative;
+}
+.big-q::before,.big-q::after{
+  content:'"';
+  font-size:60px;
+  color:var(--border);
+  position:absolute;
+  font-family:'DM Serif Display',serif;
+  line-height:1;
+}
+.big-q::before{top:8px;left:14px}
+.big-q::after{bottom:-8px;right:14px}
+
+/* ── STAMP ── */
+.stamp{
+  position:absolute;bottom:60px;right:64px;
+  border:3px solid var(--stamp-red);
+  border-radius:6px;
+  padding:10px 18px;
+  transform:rotate(-8deg);
+  opacity:0.25;
+}
+.stamp p{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:13px;letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--stamp-red);font-weight:600;
+}
+
+/* ── CONTROLS ── */
+#controls{
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 28px;
+  background:var(--paper);
+  border-top:1px solid var(--border);
+  position:relative;z-index:2;
+}
+#controls button{
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--ink2);
+  padding:8px 22px;border-radius:3px;
+  cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;letter-spacing:1.5px;
+  transition:all 0.15s;
+}
+#controls button:hover:not(:disabled){
+  border-color:var(--amber);color:var(--amber-dim);
+  background:var(--bg);
+}
+#controls button:disabled{opacity:0.2;cursor:default}
+
+.dots{display:flex;gap:7px;align-items:center}
+.dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--border);cursor:pointer;
+  transition:background 0.2s,transform 0.2s;
+}
+.dot.active{background:var(--amber);transform:scale(1.4)}
+
+#progress{
+  position:absolute;top:0;left:0;
+  height:2px;background:var(--amber);
+  transition:width 0.35s ease;
+}
+
+.kbd-hint{
+  position:absolute;bottom:18px;right:30px;
+  font-family:'IBM Plex Mono',monospace;font-size:10px;
+  color:var(--ink3);letter-spacing:1px;
+}
+
+/* two-objective list */
+.obj-list{
+  list-style:none;margin-top:20px;max-width:620px;
+}
+.obj-list li{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:12px 0;border-bottom:1px solid var(--border2);
+  font-size:15px;color:var(--ink2);line-height:1.6;
+}
+.obj-list li:last-child{border-bottom:none}
+.obj-num{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  color:var(--amber-dim);background:var(--paper);
+  border:1px solid var(--border);
+  border-radius:2px;padding:3px 8px;flex-shrink:0;margin-top:2px;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ─── SLIDE 01: Title ─── -->
+<div class="slide active" id="s1">
+  <span class="slide-num">01 / 10</span>
+  <div class="tag">Simulation Game</div>
+  <h1 class="title">1970년대<br><span class="amber">인플레이션</span>에서<br>살아남기</h1>
+  <p class="sub">직업마다 월급 상승률이 다릅니다.<br>10년 후 당신의 생활 수준은 어떻게 변할까요?</p>
+  <div class="pill-row">
+    <div class="pill">⏱ 활동 시간: <strong>25–35분</strong></div>
+    <div class="pill">👥 <strong>4–5인</strong> 팀 활동</div>
+    <div class="pill">📐 수학 + 경제 융합</div>
+    <div class="pill">🎓 <strong>IB</strong> 수준 탐구</div>
+  </div>
+  <p class="kbd-hint">← → 키 또는 버튼으로 이동</p>
+</div>
+
+<!-- ─── SLIDE 02: Learning Goals ─── -->
+<div class="slide" id="s2">
+  <span class="slide-num">02 / 10</span>
+  <div class="tag">Learning Objectives</div>
+  <h2 class="title">오늘의 <span class="amber">학습 목표</span></h2>
+  <ul class="obj-list">
+    <li>
+      <span class="obj-num">01</span>
+      인플레이션이 <strong>구매력(purchasing power)</strong>에 미치는 영향을 이해한다
+    </li>
+    <li>
+      <span class="obj-num">02</span>
+      <strong>Nominal income</strong>(명목 소득)과 <strong>Real income</strong>(실질 소득)을 구분한다
+    </li>
+    <li>
+      <span class="obj-num">03</span>
+      지수함수 <strong>P = P₀(1+r)ᵗ</strong> 를 이용해 경제 변화를 모델링한다
+    </li>
+    <li>
+      <span class="obj-num">04</span>
+      직업별 임금 상승률과 물가 상승률을 비교해 <strong>누가 유리한지</strong> 분석한다
+    </li>
+  </ul>
+  <div class="think" style="margin-top:20px">
+    <div class="t-label">시작 전 질문</div>
+    <p>월급이 매년 오르면 반드시 더 잘 살게 될까요? 이유와 함께 생각해보세요.</p>
+  </div>
+</div>
+
+<!-- ─── SLIDE 03: Story Setup ─── -->
+<div class="slide" id="s3">
+  <span class="slide-num">03 / 10</span>
+  <div class="tag">Story Setup</div>
+  <h2 class="title">상황 설정 — <span class="amber">1970년대</span></h2>
+  <div class="story">
+    <p>
+      여러분은 <strong>1970년대</strong>에 살고 있습니다.<br>
+      이 나라의 인플레이션은 <strong>연 12%</strong>입니다.<br><br>
+      모든 물가(집세, 식비, 교통비)는 매년 12%씩 오릅니다.<br>
+      하지만 <strong>월급 상승률은 직업마다 다릅니다.</strong><br><br>
+      여러분은 직업 카드를 받고, 10년 동안 살아남아야 합니다.
+    </p>
+  </div>
+  <div style="display:flex;align-items:flex-end;gap:32px;margin-top:24px">
+    <div class="inf-badge">
+      <div class="pct">12%</div>
+      <div class="lbl">연간 인플레이션</div>
+    </div>
+    <div>
+      <p style="font-size:13px;color:var(--ink3);font-family:'IBM Plex Mono',monospace;letter-spacing:1px;margin-bottom:8px">PRICE MODEL</p>
+      <div class="formula" style="margin:0">
+        <div class="f-label">모든 생활비 공식</div>
+        <div class="f-expr">P = P₀ × (1.12)ᵗ</div>
+        <div class="f-note">t = 연도 수 &nbsp;|&nbsp; 매년 12% 씩 지수적 증가</div>
+      </div>
+    </div>
+  </div>
+  <div class="stamp"><p>1970s<br>경제</p></div>
+</div>
+
+<!-- ─── SLIDE 04: Role Cards ─── -->
+<div class="slide" id="s4">
+  <span class="slide-num">04 / 10</span>
+  <div class="tag">Role Cards</div>
+  <h2 class="title">직업 카드 — <span class="amber">내 직업은?</span></h2>
+  <p class="sub">팀에서 한 명씩 직업을 고르세요. 초기 월급과 상승률이 모두 다릅니다.</p>
+  <div class="role-grid">
+    <div class="role-card t">
+      <div class="role-icon">📚</div>
+      <div class="role-name">Teacher</div>
+      <div class="role-salary">200만원</div>
+      <div class="role-rate rate-mid">+8% / 년</div>
+      <p style="font-size:11px;color:var(--ink3);margin-top:8px;line-height:1.5">안정적이지만 상승률이 인플레이션보다 낮음</p>
+    </div>
+    <div class="role-card e">
+      <div class="role-icon">⚙️</div>
+      <div class="role-name">Engineer</div>
+      <div class="role-salary">250만원</div>
+      <div class="role-rate rate-mid">+10% / 년</div>
+      <p style="font-size:11px;color:var(--ink3);margin-top:8px;line-height:1.5">높은 초봉, 인플레이션에 근접한 상승률</p>
+    </div>
+    <div class="role-card g">
+      <div class="role-icon">🏛️</div>
+      <div class="role-name">Gov. Worker</div>
+      <div class="role-salary">220만원</div>
+      <div class="role-rate rate-lo">+6% / 년</div>
+      <p style="font-size:11px;color:var(--ink3);margin-top:8px;line-height:1.5">가장 낮은 상승률 — 실질 소득 빠르게 감소</p>
+    </div>
+    <div class="role-card b">
+      <div class="role-icon">💼</div>
+      <div class="role-name">Business Owner</div>
+      <div class="role-salary">230만원</div>
+      <div class="role-rate rate-hi">+15% / 년</div>
+      <p style="font-size:11px;color:var(--ink3);margin-top:8px;line-height:1.5">인플레이션을 초과하는 유일한 직업</p>
+    </div>
+    <div class="role-card f">
+      <div class="role-icon">🎨</div>
+      <div class="role-name">Freelancer</div>
+      <div class="role-salary">210만원</div>
+      <div class="role-rate rate-lo">+5% / 년</div>
+      <p style="font-size:11px;color:var(--ink3);margin-top:8px;line-height:1.5">가장 낮은 초봉 + 낮은 상승률 = 가장 불리</p>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 05: Living Costs ─── -->
+<div class="slide" id="s5">
+  <span class="slide-num">05 / 10</span>
+  <div class="tag">Living Cost</div>
+  <h2 class="title">생활비 — <span class="amber">매년 12% 오릅니다</span></h2>
+  <div class="two-col" style="max-width:700px">
+    <div>
+      <table class="cost-table">
+        <thead>
+          <tr><th>항목</th><th>초기 금액</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>🏠 집세 (Rent)</td><td class="mono">80만원</td></tr>
+          <tr><td>🍚 식비 (Food)</td><td class="mono">40만원</td></tr>
+          <tr><td>🚌 교통 (Transport)</td><td class="mono">20만원</td></tr>
+          <tr><td>📦 기타 (Other)</td><td class="mono">20만원</td></tr>
+        </tbody>
+        <tfoot>
+          <tr class="total"><td>합계</td><td>160만원</td></tr>
+        </tfoot>
+      </table>
+    </div>
+    <div>
+      <div class="think" style="margin:0">
+        <div class="t-label">탐구 과제 1</div>
+        <p>인플레이션이 <strong>연 12%</strong>라면, 생활비는 매년 어떻게 변할까요?<br>5년 후, 10년 후 생활비를 직접 계산해보세요.</p>
+      </div>
+      <div class="think" style="margin-top:12px">
+        <div class="t-label">탐구 과제 2</div>
+        <p>10년 후 생활비를 계산했다면, 어떤 직업이 그 생활비를 감당할 수 있을까요? 내 직업은 어떤가요?</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 06: Salary Models ─── -->
+<div class="slide" id="s6">
+  <span class="slide-num">06 / 10</span>
+  <div class="tag">Salary Model</div>
+  <h2 class="title">직업별 <span class="amber">월급 공식</span></h2>
+  <p class="sub">각 직업의 10년 후 월급을 계산해보세요. 인플레이션(12%)과 비교가 핵심입니다.</p>
+  <div class="rate-compare">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:4px">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--ink3);width:160px">직업</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--ink3)">연봉 상승률 (빨간 선 = 인플레이션 12%)</span>
+    </div>
+    <!-- Business Owner 15% -->
+    <div class="rate-row">
+      <span class="rate-name">💼 Business</span>
+      <div class="rate-track">
+        <div class="rate-fill rate-hi" style="width:75%">+15%</div>
+        <div class="rate-inflation" style="left:60%"></div>
+      </div>
+    </div>
+    <!-- Engineer 10% -->
+    <div class="rate-row">
+      <span class="rate-name">⚙️ Engineer</span>
+      <div class="rate-track">
+        <div class="rate-fill" style="width:50%;background:#c8e0c8;color:var(--green)">+10%</div>
+        <div class="rate-inflation" style="left:60%"></div>
+      </div>
+    </div>
+    <!-- Teacher 8% -->
+    <div class="rate-row">
+      <span class="rate-name">📚 Teacher</span>
+      <div class="rate-track">
+        <div class="rate-fill" style="width:40%;background:#e8e0c0;color:var(--amber-dim)">+8%</div>
+        <div class="rate-inflation" style="left:60%"></div>
+      </div>
+    </div>
+    <!-- Gov Worker 6% -->
+    <div class="rate-row">
+      <span class="rate-name">🏛️ Gov. Worker</span>
+      <div class="rate-track">
+        <div class="rate-fill" style="width:30%;background:#e8d0c0;color:var(--red)">+6%</div>
+        <div class="rate-inflation" style="left:60%"></div>
+      </div>
+    </div>
+    <!-- Freelancer 5% -->
+    <div class="rate-row">
+      <span class="rate-name">🎨 Freelancer</span>
+      <div class="rate-track">
+        <div class="rate-fill" style="width:25%;background:#e8c8c8;color:var(--red)">+5%</div>
+        <div class="rate-inflation" style="left:60%"></div>
+      </div>
+    </div>
+  </div>
+  <div class="think" style="margin-top:20px;max-width:520px">
+    <div class="t-label">내 직업 공식 만들기</div>
+    <p>위에서 받은 직업 카드의 초기 월급과 상승률을 이용해<br>
+    <strong>내 월급 공식</strong>을 직접 세워보세요.<br>
+    그리고 Year 0, 2, 5, 10의 월급을 계산해보세요.</p>
+  </div>
+</div>
+
+<!-- ─── SLIDE 07: Calculation Table ─── -->
+<div class="slide" id="s7">
+  <span class="slide-num">07 / 10</span>
+  <div class="tag">Activity</div>
+  <h2 class="title">10년 시뮬레이션 — <span class="amber">계산해보기</span></h2>
+  <p class="sub">아래 표를 채우세요. Savings = Salary − Living Cost (음수면 적자!)</p>
+  <table class="calc-table">
+    <thead>
+      <tr>
+        <th>Year</th>
+        <th>Salary (내 직업)</th>
+        <th>Living Cost</th>
+        <th>Savings (남은 돈)</th>
+        <th>살 수 있는 빵 🍞</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>0</td><td style="color:var(--ink3)">계산하세요</td><td class="mono">160만원</td><td style="color:var(--ink3)">___</td><td style="color:var(--ink3)">___</td></tr>
+      <tr><td>2</td><td style="color:var(--ink3)">___</td><td class="mono">약 201만원</td><td style="color:var(--ink3)">___</td><td style="color:var(--ink3)">___</td></tr>
+      <tr><td>5</td><td style="color:var(--ink3)">___</td><td class="mono">약 282만원</td><td style="color:var(--ink3)">___</td><td style="color:var(--ink3)">___</td></tr>
+      <tr><td>10</td><td style="color:var(--ink3)">___</td><td class="mono">약 497만원</td><td style="color:var(--ink3)">___</td><td style="color:var(--ink3)">___</td></tr>
+    </tbody>
+  </table>
+  <div class="think" style="margin-top:16px">
+    <div class="t-label">힌트</div>
+    <p>내 직업 공식: <strong>S = (초기 월급) × (1 + 상승률)ᵗ</strong> 으로 계산하세요.<br>
+    Savings가 <span class="red">음수</span>가 되는 해를 찾는 것이 이 활동의 핵심입니다.</p>
+  </div>
+</div>
+
+<!-- ─── SLIDE 08: Graph Activity ─── -->
+<div class="slide" id="s8">
+  <span class="slide-num">08 / 10</span>
+  <div class="tag">Graph Activity</div>
+  <h2 class="title">그래프 그리기 — <span class="amber">두 곡선의 교차점</span></h2>
+  <div class="two-col">
+    <div>
+      <div class="graph-wrap">
+        <div class="g-lbl">내 그래프 — 직접 점을 찍고 곡선을 그려보세요</div>
+        <svg viewBox="0 0 280 170" style="width:100%;height:160px" xmlns="http://www.w3.org/2000/svg">
+          <!-- axes -->
+          <line x1="32" y1="8" x2="32" y2="138" stroke="#c8b898" stroke-width="1.5"/>
+          <line x1="32" y1="138" x2="268" y2="138" stroke="#c8b898" stroke-width="1.5"/>
+          <!-- h grid -->
+          <line x1="32" y1="38" x2="268" y2="38" stroke="#e8dfc8" stroke-width="0.7" stroke-dasharray="3,3"/>
+          <line x1="32" y1="68" x2="268" y2="68" stroke="#e8dfc8" stroke-width="0.7" stroke-dasharray="3,3"/>
+          <line x1="32" y1="98" x2="268" y2="98" stroke="#e8dfc8" stroke-width="0.7" stroke-dasharray="3,3"/>
+          <line x1="32" y1="118" x2="268" y2="118" stroke="#e8dfc8" stroke-width="0.7" stroke-dasharray="3,3"/>
+          <!-- v grid -->
+          <line x1="74" y1="8" x2="74" y2="138" stroke="#e8dfc8" stroke-width="0.7" stroke-dasharray="3,3"/>
+          <line x1="116" y1="8" x2="116" y2="138" stroke="#e8dfc8" stroke-width="0.7" stroke-dasharray="3,3"/>
+          <line x1="158" y1="8" x2="158" y2="138" stroke="#e8dfc8" stroke-width="0.7" stroke-dasharray="3,3"/>
+          <line x1="200" y1="8" x2="200" y2="138" stroke="#e8dfc8" stroke-width="0.7" stroke-dasharray="3,3"/>
+          <line x1="242" y1="8" x2="242" y2="138" stroke="#e8dfc8" stroke-width="0.7" stroke-dasharray="3,3"/>
+          <!-- x labels -->
+          <text x="28" y="150" fill="#8a7a66" font-size="8" font-family="monospace">Y0</text>
+          <text x="70" y="150" fill="#8a7a66" font-size="8" font-family="monospace">Y2</text>
+          <text x="112" y="150" fill="#8a7a66" font-size="8" font-family="monospace">Y4</text>
+          <text x="154" y="150" fill="#8a7a66" font-size="8" font-family="monospace">Y6</text>
+          <text x="196" y="150" fill="#8a7a66" font-size="8" font-family="monospace">Y8</text>
+          <text x="238" y="150" fill="#8a7a66" font-size="8" font-family="monospace">Y10</text>
+          <!-- y axis label -->
+          <text x="30" y="12" fill="#8a7a66" font-size="8" font-family="monospace" text-anchor="end">₩</text>
+          <!-- legend hint only -->
+          <rect x="36" y="10" width="10" height="2.5" fill="#b83030" rx="1" opacity="0.5"/>
+          <text x="50" y="14" fill="#b83030" font-size="7.5" font-family="monospace" opacity="0.7">생활비</text>
+          <rect x="100" y="10" width="10" height="2.5" fill="#1e4a7a" rx="1" opacity="0.5"/>
+          <text x="114" y="14" fill="#1e4a7a" font-size="7.5" font-family="monospace" opacity="0.7">내 월급</text>
+        </svg>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="think" style="margin:0">
+        <div class="t-label">그래프 과제</div>
+        <p>x축 = Year (0~10)<br>y축 = 금액 (만원)<br><span class="red">빨간 선</span> = 생활비, 나머지 = 내 직업 월급</p>
+      </div>
+      <div class="think" style="margin:0">
+        <div class="t-label">핵심 질문</div>
+        <p>내 직업의 월급 곡선이 생활비 곡선을 <span class="red">넘어서는 해</span>가 있나요?<br>또는 <span class="red">따라잡히는 해</span>는?</p>
+      </div>
+      <div class="think" style="margin:0">
+        <div class="t-label">탐구</div>
+        <p>Business Owner만 왜 생활비를 앞지를 수 있나요?</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 09: Discussion Questions ─── -->
+<div class="slide" id="s9">
+  <span class="slide-num">09 / 10</span>
+  <div class="tag">Discussion</div>
+  <h2 class="title">탐구 & 토론 <span class="amber">질문</span></h2>
+  <p class="sub">계산 결과를 바탕으로 토론해보세요. 정해진 답이 없습니다.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+    <div class="qblock">
+      <div class="ql">Q 1 — 분석</div>
+      <p>10년 후 각 직업의 실질 생활 수준은 어떻게 변했나요? 누가 가장 유리하고 불리했나요?</p>
+    </div>
+    <div class="qblock">
+      <div class="ql">Q 2 — 비교</div>
+      <p>월급이 올랐는데도 더 가난해질 수 있는 직업은 어떤 것이었나요? 왜 그런 일이 생길까요?</p>
+    </div>
+    <div class="qblock">
+      <div class="ql">Q 3 — 현실 연결</div>
+      <p>인플레이션은 누구에게 불리하고, 누구에게 유리한가요? 빚이 있는 사람은 어떨까요?</p>
+    </div>
+    <div class="qblock">
+      <div class="ql">Q 4 — 정책</div>
+      <p>정부와 중앙은행은 왜 인플레이션을 관리하려 할까요? 그냥 두면 어떻게 될까요?</p>
+    </div>
+    <div class="qblock" style="grid-column:1/-1;border-left-color:var(--red)">
+      <div class="ql" style="color:var(--red)">Q 5 — 핵심</div>
+      <p>경제 성장률이 5%인데 인플레이션이 12%라면, 이 나라는 실제로 성장하고 있는 걸까요?</p>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 10: Final Question ─── -->
+<div class="slide" id="s10">
+  <span class="slide-num">10 / 10</span>
+  <div class="tag">IB Reflection</div>
+  <h2 class="title">마지막 <span class="amber">질문</span></h2>
+  <p class="sub">오늘 시뮬레이션을 통해 경험한 것을 바탕으로 답해보세요.</p>
+  <div style="display:flex;flex-direction:column;gap:14px;margin-top:4px">
+    <div class="big-q" style="font-size:clamp(16px,2.4vw,22px)">
+      Is economic growth meaningful<br>if inflation is high?
+    </div>
+    <div class="big-q" style="font-size:clamp(16px,2.4vw,22px)">
+      Can mathematics help us<br>predict economic problems?
+    </div>
+  </div>
+  <div class="pill-row" style="margin-top:20px">
+    <div class="pill">💡 <strong>Nominal vs Real</strong> — 숫자가 전부가 아니다</div>
+    <div class="pill">📈 <strong>지수함수</strong> — 경제를 예측하는 수학</div>
+    <div class="pill">🏦 <strong>중앙은행</strong> — 왜 존재하는가?</div>
+  </div>
+</div>
+
+<!-- ─── CONTROLS ─── -->
+<div id="controls">
+  <div id="progress"></div>
+  <button id="prevBtn" onclick="go(-1)" disabled>← PREV</button>
+  <div class="dots" id="dotsEl"></div>
+  <button id="nextBtn" onclick="go(1)">NEXT →</button>
+</div>
+</div>
+
+<script>
+var cur=0,total=10;
+var slides=document.querySelectorAll('.slide');
+var dotsEl=document.getElementById('dotsEl');
+var progress=document.getElementById('progress');
+
+for(var i=0;i<total;i++){
+  var d=document.createElement('div');
+  d.className='dot'+(i===0?' active':'');
+  (function(idx){d.onclick=function(){goTo(idx)};})(i);
+  dotsEl.appendChild(d);
+}
+
+function goTo(n){
+  slides[cur].classList.remove('active');
+  dotsEl.children[cur].classList.remove('active');
+  cur=n;
+  slides[cur].classList.add('active');
+  dotsEl.children[cur].classList.add('active');
+  document.getElementById('prevBtn').disabled=cur===0;
+  document.getElementById('nextBtn').disabled=cur===total-1;
+  progress.style.width=((cur+1)/total*100)+'%';
+}
+function go(d){var n=cur+d;if(n>=0&&n<total)goTo(n);}
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')go(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(-1);
+});
+goTo(0);
+</script>
+</body>
+</html>
